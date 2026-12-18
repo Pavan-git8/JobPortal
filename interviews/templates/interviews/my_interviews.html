@@ -1,0 +1,246 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Interviews | JobPortal</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 16px;
+            background: #f4f6fb;
+            font-family: Arial, sans-serif;
+            color: #243247;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #172554;
+        }
+
+        .muted {
+            color: #718096;
+        }
+
+        .section-title {
+            margin-top: 35px;
+            color: #172554;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            margin: 18px 0;
+            border-radius: 12px;
+            box-shadow: 0 3px 14px rgba(0,0,0,.05);
+        }
+
+        .interview-date {
+            font-size: 19px;
+            font-weight: bold;
+            color: #172554;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-SCHEDULED {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status-COMPLETED {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-CANCELLED {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .button {
+            display: inline-block;
+            margin-top: 10px;
+            margin-right: 8px;
+            padding: 10px 15px;
+            border-radius: 7px;
+            background: #2864e8;
+            color: white;
+            text-decoration: none;
+        }
+
+        .button:hover {
+            background: #1d4ed8;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+        }
+
+        .back-button {
+            background: #475569;
+        }
+
+        .back-button:hover {
+            background: #334155;
+        }
+
+        .details {
+            line-height: 1.7;
+        }
+    </style>
+</head>
+
+<body>
+<main>
+
+    <h1>My Interviews</h1>
+
+    <p class="muted">
+        View your upcoming and previous job interviews.
+    </p>
+
+    <!-- Upcoming Interviews -->
+    <h2 class="section-title">Upcoming Interviews</h2>
+
+    {% for interview in upcoming_interviews %}
+
+        <section class="card">
+
+            <div class="d-flex justify-content-between">
+                <h2>{{ interview.application.job.title }}</h2>
+
+                <span class="status status-{{ interview.status }}">
+                    {{ interview.get_status_display }}
+                </span>
+            </div>
+
+            <p class="details">
+                <strong>Company:</strong>
+                {{ interview.application.job.company.name }}
+            </p>
+
+            <p class="details">
+                <strong>Date and time:</strong>
+                {{ interview.scheduled_at|date:"d M Y, h:i A" }}
+            </p>
+
+            <p class="details">
+                <strong>Duration:</strong>
+                {{ interview.duration_minutes }} minutes
+            </p>
+
+            {% if interview.meeting_link %}
+                <p>
+                    <strong>Meeting:</strong>
+                    <a href="{{ interview.meeting_link }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Join Interview
+                    </a>
+                </p>
+            {% endif %}
+
+            {% if interview.location %}
+                <p>
+                    <strong>Location:</strong>
+                    {{ interview.location }}
+                </p>
+            {% endif %}
+
+            {% if interview.notes %}
+                <p>
+                    <strong>Instructions:</strong>
+                    {{ interview.notes|linebreaksbr }}
+                </p>
+            {% endif %}
+
+        </section>
+
+    {% empty %}
+
+        <section class="card empty">
+            <h3>No upcoming interviews</h3>
+            <p class="muted">
+                When a recruiter schedules an interview, it will appear here.
+            </p>
+        </section>
+
+    {% endfor %}
+
+
+    <!-- Previous Interviews -->
+    <h2 class="section-title">Interview History</h2>
+
+    {% for interview in past_interviews %}
+
+        <section class="card">
+
+            <h2>{{ interview.application.job.title }}</h2>
+
+            <p>
+                <strong>Company:</strong>
+                {{ interview.application.job.company.name }}
+            </p>
+
+            <p>
+                <strong>Date and time:</strong>
+                {{ interview.scheduled_at|date:"d M Y, h:i A" }}
+            </p>
+
+            <p>
+                <strong>Duration:</strong>
+                {{ interview.duration_minutes }} minutes
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                <span class="status status-{{ interview.status }}">
+                    {{ interview.get_status_display }}
+                </span>
+            </p>
+
+            {% if interview.location %}
+                <p>
+                    <strong>Location:</strong>
+                    {{ interview.location }}
+                </p>
+            {% endif %}
+
+        </section>
+
+    {% empty %}
+
+        <section class="card empty">
+            <h3>No interview history</h3>
+            <p class="muted">
+                Your completed and cancelled interviews will appear here.
+            </p>
+        </section>
+
+    {% endfor %}
+
+    <a class="button back-button" href="{% url 'dashboard' %}">
+        Back to Dashboard
+    </a>
+
+</main>
+</body>
+</html>

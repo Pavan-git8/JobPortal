@@ -1,0 +1,299 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Review | JobPortal</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 30px 16px;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #243247;
+        }
+
+        .container { max-width: 1050px; margin: auto; }
+
+        .card {
+            background: white;
+            padding: 24px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 14px rgba(0,0,0,.05);
+        }
+
+        h1, h2 { margin-top: 0; }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 14px 0 7px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #d4dbe7;
+            border-radius: 7px;
+            font: inherit;
+        }
+
+        textarea { min-height: 100px; resize: vertical; }
+
+        button, .button {
+            display: inline-block;
+            padding: 11px 16px;
+            border: 0;
+            border-radius: 7px;
+            background: #2864e8;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            margin-top: 14px;
+            font: inherit;
+        }
+
+        .secondary { background: #475569; }
+        .danger { background: #b42318; }
+        .muted { color: #718096; }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 7px;
+            background: #e8f1ff;
+        }
+
+        .history-item, .interview-item {
+            border-bottom: 1px solid #edf0f5;
+            padding: 14px 0;
+        }
+
+        .history-item:last-child,
+        .interview-item:last-child { border: 0; }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .actions form { margin: 0; }
+        .actions button { margin-top: 0; }
+
+        .help-text {
+            display: block;
+            margin-top: 7px;
+            color: #718096;
+        }
+
+        @media (max-width: 600px) {
+            .card { padding: 17px; }
+        }
+    </style>
+</head>
+
+<body>
+<main class="container">
+
+    <h1>Candidate Application Review</h1>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Candidate information -->
+    <section class="card">
+        <h2>
+            {{ application.applicant.get_full_name|default:application.applicant.email }}
+        </h2>
+
+        <p><strong>Email:</strong> {{ application.applicant.email }}</p>
+        <p><strong>Phone:</strong> {{ application.applicant.phone|default:"Not provided" }}</p>
+        <p><strong>Job:</strong> {{ application.job.title }}</p>
+        <p><strong>Company:</strong> {{ application.job.company.name }}</p>
+        <p><strong>Applied:</strong> {{ application.applied_at|date:"d M Y, h:i A" }}</p>
+        <p><strong>Current status:</strong> {{ application.get_status_display }}</p>
+
+        {% if application.resume %}
+            <a class="button" href="{{ application.resume.url }}"
+               target="_blank" rel="noopener">
+                View Resume
+            </a>
+        {% endif %}
+    </section>
+
+    <!-- Application update form -->
+    <section class="card">
+        <h2>Update Application</h2>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <input type="hidden" name="action" value="update_application">
+
+            <label for="status">Application Status</label>
+
+            <select name="status" id="status" required>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}"
+                        {% if application.status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="status_note">
+                Status Change Note (Optional)
+            </label>
+
+            <textarea
+                name="status_note"
+                id="status_note"
+                placeholder="Reason or explanation for this status change"></textarea>
+
+            <label for="recruiter_notes">
+                Private Recruiter Notes
+            </label>
+
+            <textarea
+                name="recruiter_notes"
+                id="recruiter_notes"
+                placeholder="Enter internal notes about this candidate...">{{ application.recruiter_notes }}</textarea>
+
+            <small class="help-text">
+                These notes are private and visible only to recruiters.
+            </small>
+
+            <button type="submit">
+                Save Application Updates
+            </button>
+        </form>
+    </section>
+
+    <!-- Application history -->
+    <section class="card">
+        <h2>Application Status History</h2>
+
+        {% for item in application.status_history.all reversed %}
+            <div class="history-item">
+                <strong>
+                    {{ item.get_from_status_display|default:"Application created" }}
+                    &rarr;
+                    {{ item.get_to_status_display }}
+                </strong>
+
+                <p class="muted">
+                    {{ item.changed_at|date:"d M Y, h:i A" }}
+                    {% if item.changed_by %}
+                        | Changed by {{ item.changed_by.get_full_name|default:item.changed_by.email }}
+                    {% endif %}
+                </p>
+
+                {% if item.note %}
+                    <p>{{ item.note|linebreaksbr }}</p>
+                {% endif %}
+            </div>
+        {% empty %}
+            <p class="muted">No status history is available yet.</p>
+        {% endfor %}
+    </section>
+
+    <!-- Interviews -->
+    <section class="card">
+        <div class="actions">
+            <h2 style="margin:0;">Interviews</h2>
+
+            {% if application.status == "SHORTLISTED" or application.status == "ACCEPTED" %}
+                <a class="button" href="{% url 'schedule_interview' application.id %}">
+                    Schedule Interview
+                </a>
+            {% endif %}
+        </div>
+
+        {% for interview in application.interviews.all %}
+            <div class="interview-item">
+
+                <strong>
+                    {{ interview.scheduled_at|date:"d M Y, h:i A" }}
+                </strong>
+
+                <p>
+                    {{ interview.duration_minutes }} minutes |
+                    {{ interview.get_status_display }}
+                </p>
+
+                {% if interview.meeting_link %}
+                    <p>
+                        <a href="{{ interview.meeting_link }}"
+                           target="_blank" rel="noopener">
+                            Meeting link
+                        </a>
+                    </p>
+                {% endif %}
+
+                {% if interview.location %}
+                    <p>Location: {{ interview.location }}</p>
+                {% endif %}
+
+                {% if interview.notes %}
+                    <p>{{ interview.notes|linebreaksbr }}</p>
+                {% endif %}
+
+                {% if interview.status == "SCHEDULED" %}
+                    <div class="actions">
+
+                        <a class="button secondary"
+                           href="{% url 'edit_interview' interview.id %}">
+                            Reschedule / Edit
+                        </a>
+
+                        <form method="post"
+                              action="{% url 'update_interview_status' interview.id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="COMPLETED">
+                            <button type="submit">Mark Completed</button>
+                        </form>
+
+                        <form method="post"
+                              action="{% url 'update_interview_status' interview.id %}"
+                              onsubmit="return confirm('Cancel this interview?');">
+                            {% csrf_token %}
+                            <input type="hidden" name="status" value="CANCELLED">
+                            <button class="danger" type="submit">
+                                Cancel Interview
+                            </button>
+                        </form>
+
+                    </div>
+                {% endif %}
+
+            </div>
+        {% empty %}
+            <p class="muted">No interviews scheduled for this candidate.</p>
+        {% endfor %}
+    </section>
+
+    <!-- Cover letter -->
+    <section class="card">
+        <h2>Candidate Cover Letter</h2>
+        <p>
+            {{ application.cover_letter|default:"No cover letter provided."|linebreaks }}
+        </p>
+    </section>
+
+    <a class="button secondary" href="{% url 'recruiter_dashboard' %}">
+        Back to Recruiter Dashboard
+    </a>
+
+</main>
+</body>
+</html>

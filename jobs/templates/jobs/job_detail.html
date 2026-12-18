@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ job.title }} - Job Details</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .job-details {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px #ddd;
+        }
+
+        h1 {
+            color: #2563eb;
+        }
+
+        h2 {
+            color: #243b55;
+        }
+
+        .section {
+            margin-top: 25px;
+            line-height: 1.7;
+        }
+
+        .apply-btn {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 12px 25px;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+
+        .apply-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <a href="{% url 'job_list' %}" class="back-btn">
+        ← Back to Jobs
+    </a>
+
+    <div class="job-details">
+
+        <h1>{{ job.title }}</h1>
+
+        <h2>{{ job.company.name }}</h2>
+
+        <div class="section">
+            <h3>Job Description</h3>
+            <p>{{ job.description|linebreaks }}</p>
+        </div>
+
+        <div class="section">
+            <h3>Required Skills</h3>
+            <p>{{ job.required_skills|linebreaks }}</p>
+        </div>
+
+        <div class="section">
+            <h3>Job Information</h3>
+
+            <p><strong>Location:</strong> {{ job.location }}</p>
+
+            <p><strong>Job Type:</strong> {{ job.get_job_type_display }}</p>
+
+            <p><strong>Experience:</strong> {{ job.get_experience_level_display }}</p>
+
+            <p>
+                <strong>Salary:</strong>
+                ₹{{ job.min_salary }} - ₹{{ job.max_salary }}
+            </p>
+
+            <p>
+                <strong>Application Deadline:</strong>
+                {% if job.application_deadline %}
+                    {{ job.application_deadline|date:"d M Y" }}
+                {% else %}
+                    Not specified
+                {% endif %}
+            </p>
+        </div>
+
+        <a href="{% url 'apply_job' job.id %}" class="apply-btn">
+            Apply Now
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

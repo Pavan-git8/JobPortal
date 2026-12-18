@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} | JobPortal</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 30px 16px;
+            background: #f4f6fb;
+            font-family: Arial, sans-serif;
+            color: #243247;
+        }
+        .card {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 28px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,.06);
+        }
+        label { display: block; font-weight: bold; margin: 16px 0 7px; }
+        input, textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #d4dbe7;
+            border-radius: 7px;
+            font: inherit;
+        }
+        textarea { min-height: 100px; }
+        button, .back {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 11px 17px;
+            border: 0;
+            border-radius: 7px;
+            background: #2864e8;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font: inherit;
+        }
+        .back { background: #475569; }
+        .errorlist { color: #b42318; }
+        .field-error { color: #b42318; }
+    </style>
+</head>
+<body>
+<div class="card">
+    <h1>{{ page_title }}</h1>
+    <p>
+        <strong>Candidate:</strong>
+        {{ application.applicant.get_full_name|default:application.applicant.email }}
+    </p>
+    <p><strong>Position:</strong> {{ application.job.title }}</p>
+    <p><strong>Company:</strong> {{ application.job.company.name }}</p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="field-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        {% for field in form %}
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+                <small>{{ field.help_text }}</small>
+            {% endif %}
+            {% for error in field.errors %}
+                <div class="field-error">{{ error }}</div>
+            {% endfor %}
+        {% endfor %}
+
+        <button type="submit">Save Interview</button>
+        <a class="back" href="{% url 'recruiter_application_detail' application.id %}">
+            Cancel
+        </a>
+    </form>
+</div>
+</body>
+</html>

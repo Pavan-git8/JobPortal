@@ -1,0 +1,782 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Recruiter Analytics | JobPortal</title>
+
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background: #f4f6fb;
+            font-family: Arial, sans-serif;
+            color: #263238;
+        }
+
+        .navbar {
+            background: #172554;
+            padding: 16px 5%;
+        }
+
+        .navbar-brand {
+            color: white;
+            font-size: 23px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .nav-link-custom {
+            color: white;
+            text-decoration: none;
+            margin-left: 18px;
+        }
+
+        .nav-link-custom:hover {
+            color: #bfdbfe;
+        }
+
+        .dashboard {
+            max-width: 1400px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .stat-card,
+        .chart-card,
+        .table-card {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, .06);
+            height: 100%;
+        }
+
+        .stat-card {
+            border-left: 5px solid #2563eb;
+        }
+
+        .stat-card h6 {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .stat-card h2 {
+            color: #172554;
+            font-size: 30px;
+            font-weight: bold;
+            margin: 10px 0 0;
+        }
+
+        .section-title {
+            color: #172554;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-PENDING {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-REVIEWING {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status-SHORTLISTED {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-REJECTED {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-ACCEPTED {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .muted {
+            color: #64748b;
+        }
+
+        .table thead th {
+            color: #334155;
+            background: #f8fafc;
+            white-space: nowrap;
+        }
+
+        .table td {
+            vertical-align: middle;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            padding: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 14px;
+            }
+
+            .nav-link-custom {
+                display: inline-block;
+                margin: 8px;
+                font-size: 13px;
+            }
+
+            .dashboard {
+                margin-top: 20px;
+                padding: 0 12px;
+            }
+
+            .stat-card h2 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ================= NAVIGATION ================= -->
+
+<nav class="navbar">
+    <div class="container-fluid">
+
+        <a class="navbar-brand"
+           href="{% url 'recruiter_dashboard' %}">
+            JobPortal
+        </a>
+
+        <div>
+            <a class="nav-link-custom"
+               href="{% url 'recruiter_analytics' %}">
+                Analytics
+            </a>
+
+            <a class="nav-link-custom"
+               href="{% url 'recruiter_dashboard' %}">
+                Dashboard
+            </a>
+
+            <a class="nav-link-custom"
+               href="{% url 'job_list' %}">
+                Browse Jobs
+            </a>
+
+            <a class="nav-link-custom"
+               href="{% url 'logout' %}">
+                Logout
+            </a>
+        </div>
+
+    </div>
+</nav>
+
+
+<main class="dashboard">
+
+    <!-- ================= PAGE HEADER ================= -->
+
+    <div class="mb-4">
+        <h2 class="section-title">
+            Recruiter Analytics Dashboard
+        </h2>
+
+        <p class="muted">
+            Recruitment performance and application insights for your jobs.
+        </p>
+    </div>
+
+
+    <!-- ================= MAIN KPI CARDS ================= -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <h6>Total Applications</h6>
+                <h2>{{ total_applications }}</h2>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <h6>Total Jobs</h6>
+                <h2>{{ total_jobs }}</h2>
+                <small class="muted">{{ open_jobs }} open</small>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <h6>Shortlisted</h6>
+                <h2>{{ shortlisted }}</h2>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="stat-card">
+                <h6>Accepted</h6>
+                <h2>{{ accepted }}</h2>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ================= APPLICATION STATUS CARDS ================= -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <h6>Pending</h6>
+                <h2>{{ pending }}</h2>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <h6>Reviewing</h6>
+                <h2>{{ reviewing }}</h2>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <h6>Rejected</h6>
+                <h2>{{ rejected }}</h2>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <h6>Closed / Draft Jobs</h6>
+                <h2>{{ closed_jobs }} / {{ draft_jobs }}</h2>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ================= CONVERSION RATES ================= -->
+
+    <h5 class="section-title">
+        Recruitment Conversion Metrics
+    </h5>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-sm-4">
+            <div class="stat-card">
+                <h6>Shortlist Rate</h6>
+                <h2>{{ shortlist_rate }}%</h2>
+                <small class="muted">
+                    Shortlisted / Total applications
+                </small>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-4">
+            <div class="stat-card">
+                <h6>Acceptance Rate</h6>
+                <h2>{{ acceptance_rate }}%</h2>
+                <small class="muted">
+                    Accepted / Total applications
+                </small>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-4">
+            <div class="stat-card">
+                <h6>Rejection Rate</h6>
+                <h2>{{ rejection_rate }}%</h2>
+                <small class="muted">
+                    Rejected / Total applications
+                </small>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ================= INTERVIEW STATISTICS ================= -->
+
+    <h5 class="section-title">
+        Interview Statistics
+    </h5>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <h6>Total Interviews</h6>
+                <h2>{{ total_interviews }}</h2>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <h6>Scheduled</h6>
+                <h2>{{ scheduled_interviews }}</h2>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <h6>Completed</h6>
+                <h2>{{ completed_interviews }}</h2>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <h6>Cancelled</h6>
+                <h2>{{ cancelled_interviews }}</h2>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- ================= UPCOMING INTERVIEWS ================= -->
+
+    <div class="table-card mb-4">
+
+        <h5 class="section-title">
+            Upcoming Interviews
+        </h5>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Candidate</th>
+                        <th>Job</th>
+                        <th>Interview Date</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for interview in upcoming_interviews %}
+
+                    <tr>
+                        <td>
+                            {{ interview.application.applicant.email }}
+                        </td>
+
+                        <td>
+                            {{ interview.application.job.title }}
+                        </td>
+
+                        <td>
+                            {{ interview.scheduled_at|date:"d M Y, h:i A" }}
+                        </td>
+
+                        <td>
+                            {{ interview.duration_minutes }} minutes
+                        </td>
+
+                        <td>
+                            <span class="status status-{{ interview.status }}">
+                                {{ interview.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5"
+                            class="text-center muted py-3">
+                            No upcoming interviews.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= CHARTS ================= -->
+
+    <div class="row g-4 mb-4">
+
+        <!-- Application Status Doughnut Chart -->
+
+        <div class="col-12 col-lg-5">
+
+            <div class="chart-card">
+
+                <h5 class="section-title">
+                    Application Status Distribution
+                </h5>
+
+                <div class="chart-container">
+                    <canvas id="statusChart"></canvas>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Monthly Applications Line Chart -->
+
+        <div class="col-12 col-lg-7">
+
+            <div class="chart-card">
+
+                <h5 class="section-title">
+                    Monthly Applications
+                </h5>
+
+                <div class="chart-container">
+                    <canvas id="monthlyChart"></canvas>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= APPLICATIONS BY JOB ================= -->
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-12">
+
+            <div class="chart-card">
+
+                <h5 class="section-title">
+                    Applications by Job
+                </h5>
+
+                <div class="chart-container">
+                    <canvas id="jobChart"></canvas>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= JOB PERFORMANCE TABLE ================= -->
+
+    <div class="table-card mb-4">
+
+        <h5 class="section-title">
+            Job-wise Recruitment Performance
+        </h5>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Job Title</th>
+                        <th>Total Applications</th>
+                        <th>Shortlisted</th>
+                        <th>Accepted</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for job in job_rows %}
+
+                    <tr>
+                        <td>{{ job.title }}</td>
+                        <td>{{ job.application_count }}</td>
+                        <td>{{ job.shortlisted_count }}</td>
+                        <td>{{ job.accepted_count }}</td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="4"
+                            class="text-center muted py-3">
+                            No jobs available.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- ================= RECENT APPLICATIONS ================= -->
+
+    <div class="table-card">
+
+        <h5 class="section-title">
+            Recent Applications
+        </h5>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Candidate</th>
+                        <th>Job</th>
+                        <th>Company</th>
+                        <th>Status</th>
+                        <th>Applied Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for application in recent_applications %}
+
+                    <tr>
+
+                        <td>
+                            {{ application.applicant.email }}
+                        </td>
+
+                        <td>
+                            {{ application.job.title }}
+                        </td>
+
+                        <td>
+                            {{ application.job.company.name }}
+                        </td>
+
+                        <td>
+                            <span class="status status-{{ application.status }}">
+                                {{ application.get_status_display }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ application.applied_at|date:"d M Y" }}
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="5"
+                            class="text-center muted py-4">
+                            No applications have been received yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+<!-- ================= FOOTER ================= -->
+
+<footer>
+    © 2026 JobPortal. All rights reserved.
+</footer>
+
+
+<!-- ================= CHART.JS ================= -->
+
+<script>
+
+    // Data received from Django backend.
+
+    const statusLabels = {{ status_labels|safe }};
+    const statusValues = {{ status_values|safe }};
+
+    const monthLabels = {{ month_labels|safe }};
+    const monthValues = {{ month_values|safe }};
+
+    const jobLabels = {{ job_labels|safe }};
+    const jobValues = {{ job_values|safe }};
+
+
+    // Application Status Doughnut Chart.
+
+    new Chart(document.getElementById("statusChart"), {
+
+        type: "doughnut",
+
+        data: {
+            labels: statusLabels,
+
+            datasets: [{
+                label: "Applications",
+
+                data: statusValues,
+
+                backgroundColor: [
+                    "#f59e0b",
+                    "#3b82f6",
+                    "#22c55e",
+                    "#ef4444",
+                    "#0d9488"
+                ],
+
+                borderWidth: 1
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: "bottom"
+                }
+            }
+        }
+
+    });
+
+
+    // Monthly Applications Line Chart.
+
+    new Chart(document.getElementById("monthlyChart"), {
+
+        type: "line",
+
+        data: {
+            labels: monthLabels,
+
+            datasets: [{
+                label: "Applications",
+
+                data: monthValues,
+
+                borderColor: "#2563eb",
+
+                backgroundColor: "rgba(37,99,235,.12)",
+
+                fill: true,
+
+                tension: 0.3,
+
+                pointRadius: 4
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+
+    });
+
+
+    // Applications by Job Bar Chart.
+
+    new Chart(document.getElementById("jobChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: jobLabels,
+
+            datasets: [{
+                label: "Applications",
+
+                data: jobValues,
+
+                backgroundColor: "#3b82f6",
+
+                borderRadius: 5
+            }]
+        },
+
+        options: {
+            indexAxis: "y",
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                x: {
+                    beginAtZero: true,
+
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+
+    });
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Company | JobPortal</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f3f6fc;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            color: #1e3a8a;
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            margin-top: 16px;
+            margin-bottom: 7px;
+            font-weight: bold;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 13px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            background: #e0f2fe;
+            color: #075985;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Create Company</h1>
+    <p>Add your company details to JobPortal.</p>
+
+    {% for message in messages %}
+        <div class="message">{{ message }}</div>
+    {% endfor %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label for="name">Company Name *</label>
+        <input type="text" id="name" name="name" required>
+
+        <label for="industry">Industry</label>
+        <select id="industry" name="industry">
+            <option value="IT">Information Technology</option>
+            <option value="FINANCE">Finance</option>
+            <option value="HEALTHCARE">Healthcare</option>
+            <option value="EDUCATION">Education</option>
+            <option value="MANUFACTURING">Manufacturing</option>
+            <option value="OTHER" selected>Other</option>
+        </select>
+
+        <label for="description">Company Description</label>
+        <textarea id="description" name="description"></textarea>
+
+        <label for="website">Website</label>
+        <input type="url" id="website" name="website">
+
+        <label for="location">Location</label>
+        <input type="text" id="location" name="location">
+
+        <label for="email">Company Email</label>
+        <input type="email" id="email" name="email">
+
+        <label for="phone">Phone</label>
+        <input type="text" id="phone" name="phone">
+
+        <button type="submit">Create Company</button>
+    </form>
+
+</div>
+
+</body>
+</html>

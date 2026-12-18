@@ -1,0 +1,70 @@
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Environment secrets
+.env
+.env.*
+
+# Django
+staticfiles/
+*.log
+db.sqlite3
+
+# Uploaded personal files
+media/application_resumes/*
+!media/application_resumes/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Environment and secrets
+.env
+.env.*
+
+# Django
+staticfiles/
+media/
+*.log
+
+# IDE
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project backup archives
+*.zip
+
+# Database files
+*.sqlite3
+*.db
+
+# Uploaded user files
+media/
+
+# Candidate uploaded resumes
+jobs/application_resumes/
+application_resumes/
+media/

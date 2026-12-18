@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply for {{ job.title }} | JobPortal</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 35px 16px;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #243247;
+        }
+
+        .container {
+            max-width: 760px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: 28px;
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 20px;
+        }
+
+        .subtitle {
+            color: #718096;
+            line-height: 1.6;
+        }
+
+        .job-info {
+            background: #f0f5ff;
+            padding: 16px;
+            border-radius: 9px;
+            margin-top: 22px;
+        }
+
+        .job-info p {
+            margin: 7px 0;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin: 20px 0 9px;
+        }
+
+        input[type="file"],
+        textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #d4dbe7;
+            border-radius: 8px;
+            font: inherit;
+            background: #fff;
+        }
+
+        input[type="file"] {
+            cursor: pointer;
+        }
+
+        textarea {
+            min-height: 160px;
+            resize: vertical;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #2864e8;
+            box-shadow: 0 0 0 3px rgba(40, 100, 232, 0.1);
+        }
+
+        .help-text {
+            display: block;
+            margin-top: 8px;
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .messages {
+            padding: 13px 16px;
+            margin-bottom: 18px;
+            background: #e8f1ff;
+            border-radius: 8px;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button, .button {
+            display: inline-block;
+            padding: 13px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #2864e8;
+            color: white;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover, .button:hover {
+            background: #194fc5;
+        }
+
+        .secondary {
+            background: #475569;
+        }
+
+        .secondary:hover {
+            background: #334155;
+        }
+
+        @media (max-width: 600px) {
+            .card {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+
+            .actions button,
+            .actions .button {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="container">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="messages">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <section class="card">
+
+        <h1>Apply for {{ job.title }}</h1>
+
+        <p class="subtitle">
+            Complete the application below and submit your resume
+            to be considered for this opportunity.
+        </p>
+
+        <div class="job-info">
+            <p><strong>Position:</strong> {{ job.title }}</p>
+            <p><strong>Company:</strong> {{ job.company.name }}</p>
+            {% if job.location %}
+                <p><strong>Location:</strong> {{ job.location }}</p>
+            {% endif %}
+            <p><strong>Status:</strong> {{ job.get_status_display }}</p>
+        </div>
+
+    </section>
+
+    <section class="card">
+
+        <h2>Application Details</h2>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <label for="resume">Upload Your Resume *</label>
+
+            <input
+                type="file"
+                name="resume"
+                id="resume"
+                accept=".pdf,.doc,.docx"
+                required
+            >
+
+            <small class="help-text">
+                Accepted formats: PDF, DOC and DOCX. Maximum file size: 5 MB.
+            </small>
+
+            <label for="cover_letter">Cover Letter</label>
+
+            <textarea
+                name="cover_letter"
+                id="cover_letter"
+                placeholder="Introduce yourself and explain why you are suitable for this position..."
+            ></textarea>
+
+            <div class="actions">
+
+                <button type="submit">
+                    Submit Application
+                </button>
+
+                <a href="{% url 'job_detail' job.id %}" class="button secondary">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+</body>
+</html>
