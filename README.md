@@ -1,74 +1,73 @@
+# JobPortal – Full-Stack Job Application Platform
 
-# JobPortal – Job Application Management Platform
+A full-stack web application built using **Python, Django, and MySQL** that connects job seekers with recruiters. Candidates can discover jobs, submit applications, upload resumes, and track application progress. Recruiters can manage job postings, review candidates, schedule interviews, and monitor recruitment performance.
 
-A full-stack job application management platform built with Python and Django. It provides separate workflows for job seekers and recruiters to manage job postings, applications, candidate reviews, interview scheduling and recruitment analytics.
+## Key Features
 
-## Features
+### Candidate Module
+- Candidate registration, login, and authentication.
+- Browse and view available job openings.
+- Apply for jobs with resume uploads (PDF, DOC, DOCX).
+- Submit cover letters.
+- Track application status and history.
+- View scheduled interviews.
+- Manage profile information and password.
 
-### Authentication and User Management
-- Candidate and recruiter registration
-- Login and logout
-- Role-based access control
-- Custom Django user model
-
-### Job Management
-- Recruiter company management
-- Create, edit and manage job postings
-- Open and closed job status
-- Job browsing and job details
-
-### Application Management
-- Candidate job applications
-- Resume upload and validation
-- Cover letter submission
-- Application status tracking
-- Application status history
-- Private recruiter notes
-
-### Interview Management
-- Schedule interviews
-- Reschedule interviews
-- Complete or cancel interviews
-- Candidate interview information
+### Recruiter Module
+- Recruiter registration and authentication.
+- Create and manage company profiles.
+- Post, edit, close, reopen, and delete job listings.
+- Review candidate applications and resumes.
+- Update application statuses.
+- Maintain private recruiter notes.
+- Track application status history.
+- Schedule, reschedule, complete, and cancel interviews.
 
 ### Recruitment Analytics
-- Recruiter dashboard
-- Application statistics
-- Application status distribution
-- Monthly application trends
-- Job performance information
+- Recruitment KPI dashboard.
+- Application status distribution.
+- Application conversion metrics.
+- Monthly application trends.
+- Applications by job.
+- Job performance overview.
+- Upcoming interview information.
+
+### Additional Capabilities
+- Role-based access control.
+- Resume file validation.
+- Application history tracking.
+- Email notification infrastructure.
+- Automated tests for important application workflows.
 
 ## Technology Stack
 
 | Component | Technology |
 |---|---|
 | Backend | Python, Django |
+| Frontend | HTML, CSS, Bootstrap |
 | Database | MySQL |
-| Frontend | HTML, CSS, Bootstrap, JavaScript |
-| API framework | Django REST Framework (installed; API implementation to be verified) |
-| Data handling | Django ORM |
-| Version control | Git and GitHub |
+| Authentication | Django Authentication |
+| Data Visualization | Chart.js |
+| Version Control | Git and GitHub |
+| Testing | Django Test Framework |
 
-## Project Structure
+## Project Architecture
 
 ```text
 JobApplicationPlatform/
 │
-├── accounts/
-├── analytics/
-├── applications/
-├── companies/
-├── config/
-├── interviews/
-├── jobs/
-├── resumes/
-├── media/
-├── static/
-│
+├── accounts/       # Authentication, profiles, dashboards
+├── companies/      # Company management
+├── jobs/           # Job posting and management
+├── applications/   # Applications and status tracking
+├── resumes/        # Resume-related functionality
+├── interviews/     # Interview scheduling and management
+├── analytics/      # Recruiter analytics dashboard
+├── config/         # Django project configuration
+├── media/          # Uploaded media files
+├── static/         # Static assets
 ├── manage.py
 ├── requirements.txt
-├── .env.example
-├── .gitignore
 └── README.md
 ```
 
@@ -77,8 +76,8 @@ JobApplicationPlatform/
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd JobApplicationPlatform
+git clone https://github.com/Pavan-git8/JobPortal.git
+cd JobPortal
 ```
 
 ### 2. Create a virtual environment
@@ -90,7 +89,7 @@ python -m venv venv
 Activate it on Windows:
 
 ```powershell
-venv\Scripts\Activate.ps1
+venv\Scripts\activate
 ```
 
 ### 3. Install dependencies
@@ -101,86 +100,67 @@ pip install -r requirements.txt
 
 ### 4. Configure environment variables
 
-Copy `.env.example` to `.env`.
+Create a `.env` file in the project root.
 
-On Windows PowerShell:
+```env
+SECRET_KEY=your-secret-key
+DEBUG=True
+ALLOWED_HOSTS=127.0.0.1,localhost
 
-```powershell
-Copy-Item .env.example .env
+DB_NAME=job_application_platform
+DB_USER=your_mysql_username
+DB_PASSWORD=your_mysql_password
+DB_HOST=localhost
+DB_PORT=3306
+
+EMAIL_BACKEND=django.core.mail.backends.console.EmailBackend
+DEFAULT_FROM_EMAIL=noreply@jobportal.local
 ```
 
-Update the values in `.env` with your local MySQL database credentials and a new Django secret key.
+Configure your local MySQL database and update the credentials accordingly.
 
-### 5. Create the MySQL database
-
-```sql
-CREATE DATABASE job_application_platform
-CHARACTER SET utf8mb4
-COLLATE utf8mb4_unicode_ci;
-```
-
-Create and configure a MySQL user with appropriate privileges for this database.
-
-### 6. Run migrations
+### 5. Apply database migrations
 
 ```bash
 python manage.py migrate
 ```
 
-### 7. Create an administrator
-
-```bash
-python manage.py createsuperuser
-```
-
-### 8. Start the development server
+### 6. Run the development server
 
 ```bash
 python manage.py runserver
 ```
 
-Open:
+Open the application:
 
 http://127.0.0.1:8000/
 
 ## Testing
 
-Run automated tests:
+Run the automated test suite:
 
 ```bash
 python manage.py test
 ```
 
-Check Django configuration:
-
-```bash
-python manage.py check
-```
-
-## Current Development Status
-
-The project includes candidate and recruiter workflows, job management, application tracking, interview management and recruitment analytics.
-
-AI-powered resume intelligence and advanced job matching are planned for future development.
-
-## Security Notes
-
-- Never commit `.env` or production secrets.
-- Do not upload private candidate resumes to a public repository.
-- Configure secure production settings before deployment.
-- Use appropriate database permissions in production.
+The current test suite contains 15 passing tests covering important application functionality.
 
 ## Future Enhancements
 
-- AI-powered resume parsing
-- Automated skill extraction
-- Resume-to-job matching
-- Candidate recommendation and ranking
-- Advanced recruitment analytics
-- Production deployment
+- Real email delivery and notification improvements.
+- REST API development.
+- Advanced candidate search and filtering.
+- Resume parsing and skill extraction.
+- AI-based job recommendations.
+- Deployment using a cloud platform.
+- Enhanced analytics and reporting.
 
-## Author
+## Developer
 
-Pavan T S
+**Pavan T S**
 
-B.E. – Artificial Intelligence and Machine Learning, 2026
+GitHub: https://github.com/Pavan-git8
+
+---
+
+*This project was developed as a full-stack learning and portfolio project to demonstrate backend development, database integration, authentication, file handling, workflow management, analytics, and software testing.*
